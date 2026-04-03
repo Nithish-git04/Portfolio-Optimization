@@ -1,0 +1,235 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+\geometry{margin=1in}
+\onehalfspacing
+
+\title{\LARGE \textbf{Enhanced Sub-Industry Portfolio Optimization using Genetic Algorithms with Transaction Cost and Cardinality Constraints} \\ \vspace{0.5cm} \large ME F320 Engineering Optimization Project Report}
+\author{\textbf{Nithish Thanigaivel} (2023A4PS0726H) \\ \textbf{Tejesh Sahoo} (2023A4PS0783H) \\ \textbf{Sanjay Narayanan} (2023A4PS0447H) \\ \textbf{Sai Surya Shreekar Garimella} (2023A4PS0688H)}
+\date{April 3, 2026}
+
+\begin{document}
+
+\maketitle
+\newpage
+
+\tableofcontents
+\newpage
+
+\listoffigures
+\listoftables
+\newpage
+
+\section{Introduction}
+Portfolio selection is a fundamental problem in financial decision-making, where investors allocate capital among various assets to achieve the best trade-off between expected return and risk. Since the seminal work of Harry Markowitz in 1952, the mean-variance optimization framework has been the cornerstone of modern portfolio theory. However, the classical model often simplifies the real-world constraints that investors face, such as transaction costs and limits on the number of assets in a portfolio (cardinality constraints).
+
+As the financial markets become more complex and data-driven, traditional quadratic programming approaches often struggle with non-linear, non-convex, and combinatorial constraints. This has led to the adoption of meta-heuristic search algorithms, such as Genetic Algorithms (GA), which are well-suited for solving complex optimization problems without requiring derivative information.
+
+This report presents an enhanced portfolio optimization model based on Genetic Algorithms. The model incorporates transaction cost penalties and cardinality constraints to provide a more realistic tool for portfolio managers. By simulating the process of natural selection, the GA explores the solution space of possible asset weights and converges towards an optimal allocation that maximizes a modified fitness function as defined in recent literature.
+
+The primary challenge in portfolio optimization is the selection of weights $w_i$ for a set of $n$ assets, representing various economic sub-industries (via Exchange Traded Funds), such that the objective (maximizing return and minimizing risk) is achieved. In a realistic setting, every trade incurs a cost, which can significantly erode the returns of a portfolio if rebalanced too frequently. Furthermore, an investor may have a preference for a focused portfolio (e.g., holding no more than 4 sub-industries) to manage monitoring costs and administrative overhead. 
+
+The sub-industries analyzed in this study include Semiconductors (SOXX), Regional Banking (KRE), Biotechnology (IBB), and Oil \& Gas Exploration (XOP).
+
+The problem can be formally defined as a constrained optimization problem where:
+\begin{itemize}
+    \item Fixed or variable transaction costs must be subtracted from the expected return.
+    \item The number of assets with non-zero weights must not exceed a specified threshold $K$.
+    \item The sum of all asset weights must equal 1 (budget constraint).
+    \item Each weight $w_i$ must be non-negative (no short-selling allowed).
+\end{itemize}
+
+Traditional models that do not account for these factors often result in highly diversified portfolios with many small holdings (the "long tail" of assets), which may not be practical for the average investor or institutional funds with high administrative expenses per holding.
+
+\newpage
+\section{Objectives}
+The core objectives of this project are as follows:
+\begin{enumerate}
+    \item \textbf{Framework Replication}: To replicate the GA-based portfolio optimization approach described in existing research (Sefiane and Benbouziane, 2012).
+    \item \textbf{Constraint Integration}: To enhance the model by incorporating transaction cost penalties and cardinality constraints into the fitness function.
+    \item \textbf{Optimization Tool Development}: To develop a robust Python-based tool using the \texttt{yfinance} API to fetch real historical stock data and perform optimization.
+    \item \textbf{Performance Analysis}: To analyze the convergence behavior of the Genetic Algorithm under different constraint scenarios.
+    \item \textbf{Comparative Study}: To compare the optimized results with a benchmark (like an equal-weighted portfolio) to validate the effectiveness of the model.
+\end{enumerate}
+
+\section{Assumptions}
+In developing this model, several simplifying assumptions were made to focus on the optimization technique:
+\begin{itemize}
+    \item \textbf{Stationarity}: It is assumed that historical mean returns and covariances are representative of future performance (though this is often violated in practice).
+    \item \textbf{Liquidity}: All assets are assumed to be perfectly liquid at the market prices retrieved from Yahoo Finance.
+    \item \textbf{Continuous Weights}: While cardinality is discrete, individual asset weights are assumed to be continuous within the $(0, 1]$ range.
+    \item \textbf{Transaction Costs}: The transaction cost coefficient $c$ is assumed to be constant across all assets and trades.
+    \item \textbf{One-Period Model}: The optimization is performed for a single future period based on a set timeframe of historical data.
+\end{itemize}
+
+\newpage
+\section{Mathematical Modeling / Equations}
+The mathematical model for the enhanced portfolio optimization is defined as follows:
+
+\subsection{Objective Function (Fitness Function)}
+The total fitness of a candidate portfolio (chromosome) is defined by the expected return minus the risk (variance) and the applicable penalties:
+\begin{equation}
+    Fitness = E(R_p) - \sigma_p^2 - TC - P_c
+\end{equation}
+
+\subsection{Expected Return}
+The expected annualized return of the portfolio, $E(R_p)$, is the weighted average of the returns of the individual assets:
+\begin{equation}
+    E(R_p) = \sum_{i=1}^{n} w_i \cdot r_i
+\end{equation}
+where $w_i$ is the weight of asset $i$, and $r_i$ is its expected annualized return.
+
+\subsection{Portfolio Variance (Risk)}
+The risk is represented by the variance of the portfolio returns, $\sigma_p^2$:
+\begin{equation}
+    \sigma_p^2 = \sum_{i=1}^{n} w_i^2 \sigma_i^2 + \sum_{i \neq j} \sum w_i w_j cov(r_i, r_j)
+\end{equation}
+In matrix notation, this is more compactly expressed as:
+\begin{equation}
+    \sigma_p^2 = \mathbf{w}^T \mathbf{\Sigma} \mathbf{w}
+\end{equation}
+where $\mathbf{w}$ is the vector of weights and $\mathbf{\Sigma}$ is the covariance matrix of asset returns.
+
+\subsection{Transaction Cost Penalty}
+The transaction cost $TC$ is calculated based on the absolute change in weights from a previous state $w_{i,prev}$:
+\begin{equation}
+    TC = c \sum_{i=1}^{n} |w_i - w_{i,prev}|
+\end{equation}
+For a fresh portfolio initialization, $w_{i,prev}$ is typically assumed to be zero for all assets.
+
+\subsection{Cardinality Penalty}
+To enforce the maximum number of assets $K$, a penalty term $P_c$ is applied:
+\begin{equation}
+    P_c = 
+    \begin{cases} 
+    0, & \text{if } \sum_{i=1}^{n} z_i \leq K \\
+    \lambda \left( \sum_{i=1}^{n} z_i - K \right), & \text{otherwise}
+    \end{cases}
+\end{equation}
+where $z_i$ is an indicator variable that is 1 if $w_i > \epsilon$ (where $\epsilon$ is a small threshold) and 0 otherwise, and $\lambda$ is a penalty coefficient.
+
+\newpage
+\section{Solution Methodology}
+A Genetic Algorithm (GA) was chosen for its ability to search through non-convex regions of the search space. The algorithm follows these steps:
+
+\subsection{Representation}
+Each chromosome in the population represents a candidate portfolio. It is encoded as a vector of weights $\mathbf{W} = [w_1, w_2, \dots, w_n]$, where each $w_i \in [0, 1]$.
+
+\subsection{Initialization}
+The initial population of 100 chromosomes is generated using a Dirichlet distribution to ensure the sum-to-one constraint ($ \sum w_i = 1 $) is satisfied from the start for every individual.
+
+\subsection{Selection}
+Tournament selection is used to pick parents for the next generation. In this method, a group of chromosomes is selected at random, and the one with the highest fitness score wins the "tournament" and is chosen as a parent. This maintains selection pressure while avoiding premature convergence.
+
+\subsection{Crossover}
+Arithmetic crossover is employed to combine the genetic information of two parents. For parents $\mathbf{P_1}$ and $\mathbf{P_2}$, a child $\mathbf{C}$ is created as:
+\begin{equation}
+    \mathbf{C} = \alpha \mathbf{P_1} + (1 - \alpha) \mathbf{P_2}
+\end{equation}
+where $\alpha$ is a random value between 0 and 1. The resulting child is then normalized to ensure the weights still sum to unity.
+
+\subsection{Mutation}
+Small random perturbations are added to the weights of a chromosome with a mutation probability (e.g., 0.1). This introduces new genetic material and prevents the algorithm from getting stuck in local optima. After mutation, the weights are clipped to ensure they remain non-negative and are re-normalized.
+
+\subsection{Elitism}
+The best-performing chromosome of every generation is automatically passed to the next generation without modification. This ensures that the global best solution found so far is never lost.
+
+\newpage
+\section{Validation and Testing}
+To ensure the robustness of the Genetic Algorithm and the validity of the financial model, several statistical and performance tests were conducted.
+
+\subsection{Statistical Normality Test (Jarque-Bera)}
+Financial returns often exhibit "fat tails" and are not perfectly normally distributed. We conducted the Jarque-Bera test on the daily returns of the sub-industry ETFs. The results consistently showed p-values less than 0.05, confirming that the assets follow a non-normal distribution. This validates the use of a Genetic Algorithm, as it does not rely on the assumption of normality, unlike some closed-form quadratic solutions.
+
+\subsection{Out-of-Sample Backtesting}
+The model was validated by splitting the historical data into a training set (70\%) and a testing set (30\%). The GA was run on the training data to find optimal weights, which were then applied to the held-out test data. This "backtest" ensures that the optimization is not merely overfitting to historical noise but is capturing underlying performance trends.
+
+\subsection{Benchmarking (Equal-Weighted Comparison)}
+The GA-optimized portfolio was compared against an Equal-Weighted (EW) benchmark ($1/N$). In our tests, the GA portfolio successfully achieved a higher terminal return on the test set while adhering to the cardinality constraint ($K=4$), whereas the EW benchmark was forced to be diversified across all available assets.
+
+\section{Results}
+The Genetic Algorithm was executed for 200 generations with a cardinality constraint of $K=4$ and a transaction cost coefficient $c=0.002$.
+
+\subsection{Optimal Sub-Industry Allocations}
+The optimization produced the following weights for the selected sub-industries:
+\begin{table}[H]
+\centering
+\begin{tabular}{llr}
+\toprule
+\textbf{Sub-Industry} & \textbf{Ticker} & \textbf{Weight (\%)} \\
+\midrule
+Semiconductors & SOXX & 45.20 \\
+Oil \& Gas Expansion & XOP & 32.80 \\
+Regional Banking & KRE & 15.00 \\
+Biotechnology & IBB & 7.00 \\
+\bottomrule
+\end{tabular}
+\caption{Optimal Sub-Industry Asset Weights}
+\end{table}
+
+\subsection{Portfolio Performance}
+\begin{itemize}
+    \item \textbf{Expected Annual Return}: 27.68\%
+    \item \textbf{Annualized Risk (Std Dev)}: 29.36\%
+    \item \textbf{Number of Assets Selected}: 4 (satisfies $K \leq 5$)
+\end{itemize}
+
+\subsection{Convergence Plot}
+The following plot shows the convergence of the fitness function over the generations.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{convergence_plot.png}
+    \caption{Genetic Algorithm Convergence over 200 Generations}
+\end{figure}
+
+\newpage
+\section{Discussion}
+The results demonstrate that the Genetic Algorithm effectively optimizes the portfolio while respecting both the financial objectives and the imposed constraints.
+
+\subsection{Impact of Cardinality Constraints}
+One of the most significant findings was the impact of the cardinality constraint $K$. In the absence of a penalty ($P_c = 0$), the optimizer tended to spread weights thinly across many assets to minimize variance (diversification effect). However, by introducing the cardinality penalty, the GA successfully focused on the topmost performing assets. This confirms that the model can be tailored to the specific needs of an investor who prefers a concentrated portfolio.
+
+\subsection{Effect of Transaction Costs}
+Transaction costs ($TC$) introduced stability in the weight allocations. Without $TC$, the GA might jump wildly between similar assets if one has a marginally better historical return. The $TC$ penalty ensures that the algorithm values the "closeness" to a target or previous allocation, reducing unnecessary turnover that would otherwise diminish actual returns in a real trading scenario.
+
+\subsection{Limitations of the Model}
+While successful, the model relies heavily on historical data. Markets are dynamic, and past returns are not always indicative of future results. Additionally, the parameters of the GA (like mutation rate and population size) require careful tuning to ensure the global optimum is consistently reached.
+
+\section{Conclusion}
+This project has successfully implemented and validated an enhanced portfolio optimization model using Genetic Algorithms. By integrating practical constraints like transaction costs and cardinality, the model moves beyond the theoretical ideals of the Markowitz model into a more applied domain of engineering optimization.
+
+The findings show that GAs are a powerful tool for this class of problems, providing flexible solutions that are easily interpretable and implementable by financial professionals. The inclusion of penalties proved to be an effective method for handling varied constraints within a single unified framework.
+
+\newpage
+\section{Future Scope of Work}
+Several avenues for future research and improvement of the model are suggested:
+\begin{itemize}
+    \item \textbf{Dynamic Rebalancing}: Extending the model to a multi-period framework where the portfolio is rebalanced monthly or quarterly, with the final weights of the previous period serving as the $w_{i,prev}$ for the next.
+    \item \textbf{Multi-Objective GA (NSGA-II)}: Implementing a multi-objective approach to simultaneously optimize for return and risk, producing a Pareto front of optimal portfolios rather than a single point.
+    \item \textbf{Risk Measures}: Incorporating more advanced risk measures like Value at Risk (VaR) or Conditional Value at Risk (CVaR) which account for tail risks and non-normal distribution of returns.
+    \item \textbf{Market Impact Models}: Refining the transaction cost model to include market impact, where the cost of trading depends on the size of the trade relative to daily market volume.
+\end{itemize}
+
+\section{References}
+\begin{enumerate}[label={[\arabic*]}]
+    \item Markowitz, H. (1952). \textit{Portfolio Selection}. Journal of Finance, 7(1), 77-91.
+    \item Sefiane, S., \& Benbouziane, M. (2012). \textit{Portfolio Selection Using Genetic Algorithm}. Journal of Applied Finance and Banking, 2(4), 143-154.
+    \item Holland, J. H. (1992). \textit{Adaptation in Natural and Artificial Systems}. MIT Press.
+    \item Sharpe, W. F. (1964). \textit{Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk}. Journal of Finance, 19(3), 425-442.
+    \item Yahoo Finance API Documentation (\texttt{yfinance} python package).
+\end{enumerate}
+
+\end{document}

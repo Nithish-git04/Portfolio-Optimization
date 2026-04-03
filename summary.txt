@@ -1,0 +1,26 @@
+SUMMARY OF PROJECT: ENHANCED PORTFOLIO OPTIMIZATION
+
+1. PROJECT OVERVIEW:
+   Developed a robust portfolio optimization system using Genetic Algorithms (GA), as specified in the "ME F320 Engineering Optimization" project outline.
+
+2. CORE IMPLEMENTATION (portfolio_optimization.py):
+   - Asset Selection: Transitions from individual stocks (AAPL, MSFT) to sub-industry ETFs (SOXX - Semiconductors, KRE - Regional Banking, XOP - Oil & Gas).
+   - Fitness Function: Maximizes Fitness = E(Rp) - Var(Rp) - TC - Pc.
+   - Realistic Constraints:
+     * Transaction Cost (TC): Penalizes excessive portfolio turnover.
+     * Cardinality Constraint (Pc): Limits the number of active assets (K=4) to ensure a focused portfolio.
+   - Genetic Algorithm Operators: Tournament selection, arithmetic crossover, and Gaussian mutation.
+
+3. MODEL VALIDATION TESTS:
+   - Normality Test: Used Jarque-Bera to confirm non-normal distribution of returns, validating the GA's non-parametric approach.
+   - Out-of-Sample Backtesting: Split data into training (70%) and testing (30%) sets to ensure results generalize beyond history.
+   - Benchmarking: Directly compared GA performance against an Equal-Weighted (1/N) portfolio.
+
+4. DOCUMENTATION (portfolio_report.pdf):
+   - Created a comprehensive 14-page LaTeX report covering Introduction, Mathematical Modeling, Methodology, Validation, and Conclusion.
+   - Includes convergence plots and optimal weight tables for sub-industries.
+
+5. TECHNICAL ACHIEVEMENTS:
+   - Robust Python code using yfinance for automated data fetching.
+   - Automated LaTeX-to-PDF compilation via pdflatex.
+   - Integration of financial theory with engineering optimization techniques.

@@ -1,0 +1,31 @@
+\contentsline {section}{\numberline {1}Introduction}{4}{section.1}%
+\contentsline {section}{\numberline {2}Objectives}{6}{section.2}%
+\contentsline {section}{\numberline {3}Assumptions}{6}{section.3}%
+\contentsline {section}{\numberline {4}Mathematical Modeling / Equations}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Objective Function (Fitness Function)}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Expected Return}{7}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Portfolio Variance (Risk)}{7}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Transaction Cost Penalty}{7}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Cardinality Penalty}{8}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Solution Methodology}{9}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Representation}{9}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Initialization}{9}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Selection}{9}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Crossover}{9}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Mutation}{9}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Elitism}{10}{subsection.5.6}%
+\contentsline {section}{\numberline {6}Validation and Testing}{11}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Statistical Normality Test (Jarque-Bera)}{11}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Out-of-Sample Backtesting}{11}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Benchmarking (Equal-Weighted Comparison)}{11}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Results}{11}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Optimal Sub-Industry Allocations}{11}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Portfolio Performance}{12}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Convergence Plot}{12}{subsection.7.3}%
+\contentsline {section}{\numberline {8}Discussion}{13}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Impact of Cardinality Constraints}{13}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Effect of Transaction Costs}{13}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Limitations of the Model}{13}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Conclusion}{13}{section.9}%
+\contentsline {section}{\numberline {10}Future Scope of Work}{14}{section.10}%
+\contentsline {section}{\numberline {11}References}{14}{section.11}%
